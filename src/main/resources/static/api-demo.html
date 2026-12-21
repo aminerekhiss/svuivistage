@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Démo de l’API</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<main class="conteneur">
+    <header class="entete">
+        <div>
+            <p class="surtitre">Mini-projet Spring Boot</p>
+            <h1>Page API (CSR)</h1>
+            <p>Cette page charge les stages avec JavaScript et l’API REST.</p>
+        </div>
+        <a class="bouton bouton-clair" href="/">Retour aux stages</a>
+    </header>
+    <section class="carte">
+        <h2>Liste des stages</h2>
+        <p id="message" aria-live="polite">Chargement des stages…</p>
+        <ul id="liste-stages" class="liste-stages"></ul>
+    </section>
+</main>
+<script>
+    async function chargerStages() {
+        const message = document.querySelector("#message");
+        const liste = document.querySelector("#liste-stages");
+
+        try {
+            const reponse = await fetch("/api/stages");
+            if (!reponse.ok) {
+                throw new Error("Impossible de charger les stages.");
+            }
+
+            const stages = await reponse.json();
+            message.textContent = stages.length === 0
+                ? "Aucun stage à afficher."
+                : `${stages.length} stage(s) trouvé(s).`;
+            liste.replaceChildren();
+
+            for (const stage of stages) {
+                const element = document.createElement("li");
+                const titre = document.createElement("strong");
+                titre.textContent = `${stage.nomEtudiant} — ${stage.sujet}`;
+                const details = document.createElement("span");
+                details.textContent = `${stage.nomEntreprise} · Encadrant : ${stage.nomEncadrant} · ${stage.avancement}%`;
+                const observation = document.createElement("span");
+                observation.textContent = stage.observations || "Pas encore d’observation.";
+
+                const formulaire = document.createElement("form");
+                formulaire.className = "formulaire-suivi";
+                const avancement = document.createElement("input");
+                avancement.type = "number";
+                avancement.min = "0";
+                avancement.max = "100";
+                avancement.required = true;
+                avancement.value = stage.avancement;
+                avancement.setAttribute("aria-label", "Avancement en pourcentage");
+                const livrable = document.createElement("input");
+                livrable.type = "url";
+                livrable.value = stage.lienLivrable || "";
+                livrable.placeholder = "Lien du livrable";
+                livrable.setAttribute("aria-label", "Lien du livrable");
+                const bouton = document.createElement("button");
+                bouton.className = "bouton";
+                bouton.type = "submit";
+                bouton.textContent = "Mettre à jour";
+                formulaire.append(avancement, livrable, bouton);
+                formulaire.addEventListener("submit", async (evenement) => {
+                    evenement.preventDefault();
+                    try {
+                        const miseAJour = await fetch(`/api/stages/${stage.id}/avancement`, {
+                            method: "PATCH",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({
+                                avancement: Number(avancement.value),
+                                lienLivrable: livrable.value
+                            })
+                        });
+                        if (!miseAJour.ok) {
+                            const erreur = await miseAJour.json();
+                            throw new Error(erreur.avancement || erreur.erreur || "La mise à jour a échoué.");
+                        }
+                        message.textContent = "Avancement enregistré.";
+                        await chargerStages();
+                    } catch (erreur) {
+                        message.textContent = erreur.message;
+                    }
+                });
+                element.append(titre, details, observation, formulaire);
+                liste.append(element);
+            }
+        } catch (erreur) {
+            message.textContent = erreur.message;
+        }
+    }
+
+    chargerStages();
+</script>
+</body>
+</html>

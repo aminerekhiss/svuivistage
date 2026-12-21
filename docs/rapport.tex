@@ -1,0 +1,442 @@
+\documentclass[11pt,a4paper]{report}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage[a4paper,margin=2.4cm]{geometry}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,shapes.multipart}
+\usepackage{booktabs,longtable,array}
+\usepackage{hyperref}
+\usepackage{listings}
+\usepackage{fancyhdr}
+\usepackage{enumitem}
+\usepackage{setspace}
+
+\hypersetup{colorlinks=true,linkcolor=blue!60!black,urlcolor=blue!60!black}
+\setstretch{1.12}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Gestion des stages}
+\fancyhead[R]{\small Rapport de mini-projet}
+\fancyfoot[C]{\thepage}
+\lstset{basicstyle=\ttfamily\small,breaklines=true,frame=single,backgroundcolor=\color{gray!8}}
+\newcommand{\placeholder}[1]{\textbf{\textcolor{red!70!black}{[#1]}}}
+
+\begin{document}
+
+\begin{titlepage}
+\centering
+\vspace*{1cm}
+{\Large Université Nord Américaine privée}\\[0.2cm]
+{\large Institut International Technologie}\\[1.8cm]
+{\Huge\bfseries Architectures logicielles évoluées}\\[0.4cm]
+{\LARGE Framework Spring -- Mini projet}\\[1cm]
+\rule{\textwidth}{0.5pt}\\[0.7cm]
+{\huge\bfseries Gestion des stages et du suivi des étudiants}\\[0.7cm]
+\rule{\textwidth}{0.5pt}\\[2cm]
+\begin{tabular}{>{\bfseries}ll}
+Matière & Architectures logicielles évoluées -- Framework Spring\\
+Année universitaire & 2026--2027\\
+Étudiant 1 & \placeholder{nom}\\
+Étudiant 2 & \placeholder{nom}\\
+Étudiant 3 & \placeholder{nom}\\
+Enseignant & \placeholder{nom}\\
+\end{tabular}
+\vfill
+{\large Remise du rapport -- s1-2026-2027}
+\end{titlepage}
+
+\pagenumbering{roman}
+\tableofcontents
+\clearpage
+\listoftables
+\clearpage
+\pagenumbering{arabic}
+
+\chapter{Introduction et cahier des charges}
+\section{Contexte et objectif}
+Les établissements universitaires suivent de nombreux stages dont les informations concernent les étudiants, les entreprises d'accueil, les enseignants encadrants, les réunions et les livrables. Le projet \emph{Gestion des stages} propose une application centralisée permettant de consulter et mettre à jour ces données. Il met en œuvre Spring Boot, Spring MVC, Thymeleaf, Spring Data JPA et une API REST.
+
+L'objectif pédagogique est d'évaluer la conception d'une architecture multicouche, l'intégration SSR/CSR, la persistance relationnelle, le travail collaboratif et le déploiement Docker. Une application Web Spring Boot unique expose à la fois des pages HTML rendues côté serveur et des services REST consommés par JavaScript.
+
+\section{Acteurs et périmètre}
+\begin{table}[h]
+\centering
+\caption{Acteurs et fonctions mises en œuvre}
+\begin{tabular}{p{3.2cm}p{10.3cm}}
+\toprule
+\textbf{Acteur} & \textbf{Fonctions} \\
+\midrule
+Administrateur pédagogique & Gérer les étudiants, enseignants et entreprises; créer et consulter les stages; consulter les statistiques.\\
+Enseignant encadrant & Consulter les stages affectés, gérer les réunions, ajouter observations et recommandations, mettre à jour le suivi.\\
+Étudiant stagiaire & Consulter son stage, déclarer l'avancement et renseigner le lien vers son livrable.\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+La version livrée est une démonstration pédagogique sans authentification ni contrôle d'accès. Les rôles sont donc modélisés dans le cahier des charges, mais les opérations ne sont pas encore restreintes à une session utilisateur.
+
+\section{Exigences fonctionnelles}
+\begin{enumerate}[leftmargin=*]
+\item Gérer les étudiants, enseignants et entreprises.
+\item Affecter un étudiant, une entreprise et un enseignant à un stage.
+\item Consulter les stages par étudiant ou enseignant.
+\item Déclarer l'avancement et le lien du livrable.
+\item Ajouter les observations, recommandations et validation d'une étape.
+\item Créer, consulter, modifier et supprimer les réunions de suivi.
+\item Calculer le nombre de stages, l'avancement moyen et le nombre d'étapes validées.
+\item Exposer les données à l'interface Web SSR et à l'interface CSR.
+\end{enumerate}
+
+\section{Exigences non fonctionnelles}
+\begin{itemize}[leftmargin=*]
+\item \textbf{Maintenabilité :} séparation contrôleurs, services, repositories et entités.
+\item \textbf{Portabilité :} Java 21, Maven et conteneurisation Docker.
+\item \textbf{Fiabilité :} validation des entrées, gestion centralisée des erreurs et tests automatisés.
+\item \textbf{Disponibilité pédagogique :} démarrage simple avec une base H2 en mémoire.
+\item \textbf{Ergonomie :} pages responsives et navigation simple.
+\item \textbf{Interopérabilité :} API REST JSON et DTO indépendants des entités JPA.
+\end{itemize}
+
+\clearpage
+\section{Hypothèses et limites}
+Les données sont réinitialisées à chaque redémarrage de la base H2. Cette solution facilite les démonstrations mais ne garantit pas la persistance en production. Les identifiants des acteurs ne représentent pas des comptes sécurisés. Les améliorations prioritaires sont l'authentification/autorisation, une base persistante, une stratégie de migrations et des tests d'API plus complets.
+
+\chapter{Architecture logicielle}
+\section{Style architectural retenu}
+Le projet utilise une architecture en couches dans une application monolithique Spring Boot. Les contrôleurs MVC et REST constituent l'interface; les services portent la logique métier; les repositories fournissent l'accès aux données; les entités JPA décrivent le modèle persistant.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[node distance=1.2cm and 1cm,
+box/.style={rectangle,draw,rounded corners,minimum width=3.2cm,minimum height=.9cm,align=center},
+arrow/.style={-{Latex[length=2mm]},thick}]
+\node[box] (browser) {Navigateur};
+\node[box,right=of browser] (mvc) {MVC / Thymeleaf};
+\node[box,above=of mvc] (csr) {JavaScript / CSR};
+\node[box,right=of mvc] (rest) {Contrôleurs REST};
+\node[box,right=of rest] (service) {Services métier};
+\node[box,right=of service] (repo) {Repositories};
+\node[box,right=of repo] (db) {H2};
+\draw[arrow] (browser)--(mvc);
+\draw[arrow] (browser)|-(csr);
+\draw[arrow] (csr)-|(rest);
+\draw[arrow] (mvc)--(service);
+\draw[arrow] (rest)--(service);
+\draw[arrow] (service)--(repo);
+\draw[arrow] (repo)--(db);
+\end{tikzpicture}
+\caption{Vue logique SSR/CSR}
+\end{figure}
+
+Ce choix sépare clairement les préoccupations tout en restant adapté à la taille du projet. Les deux modes d'interaction utilisent les mêmes services et repositories, évitant ainsi deux implémentations métier divergentes.
+
+\clearpage
+\section{Découpage logique}
+\begin{table}[h]
+\centering
+\caption{Responsabilités des couches}
+\begin{tabular}{p{3cm}p{10.4cm}}
+\toprule
+\textbf{Couche} & \textbf{Responsabilité principale}\\
+\midrule
+Présentation MVC & Recevoir les requêtes HTML, préparer les formulaires et rendre les vues Thymeleaf.\\
+Présentation REST & Valider les requêtes HTTP et produire des réponses JSON.\\
+Métier & Appliquer les règles et orchestrer les repositories.\\
+Persistance & Fournir les opérations CRUD Spring Data JPA.\\
+Données & Stocker les acteurs, stages, réunions et relations.\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Découpage physique}
+Le paquetage principal est `com.exemple.gestionstages.stage`. Il contient les contrôleurs, DTO/formulaires, services, repositories et entités JPA. La configuration Spring Boot se trouve à la racine du paquetage, tandis que les ressources HTML, JavaScript, CSS et `application.properties` sont dans `src/main/resources`.
+
+Sur le plan physique, Maven construit un fichier JAR exécutable. Docker utilise une première étape Maven pour compiler l'application puis une image JRE légère pour l'exécuter. Docker Compose publie le port interne 8080 sur le port hôte 8081.
+
+\section{Justification des choix}
+\begin{itemize}[leftmargin=*]
+\item Spring Boot réduit la configuration technique tout en proposant l'injection de dépendances et les starters adaptés.
+\item Spring MVC/Thymeleaf répond au besoin SSR et facilite la production d'un formulaire HTML traditionnel.
+\item Spring Data JPA réduit le code d'accès aux données tout en conservant des relations object-relationnelles claires.
+\item JavaScript `fetch` illustre une interface CSR sur la même application.
+\item H2 permet une démonstration reproductible; une base persistante pourra remplacer le pilote sans modifier les couches métier.
+\end{itemize}
+
+\chapter{Conception UML}
+\section{Diagramme de paquetages}
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[node distance=.8cm,
+pkg/.style={draw,rounded corners,minimum width=3.7cm,minimum height=1cm,align=center},
+arrow/.style={-{Latex[length=2mm]},thick}]
+\node[pkg] (p) {Présentation\\MVC, REST, vues};
+\node[pkg,below=of p] (m) {Métier\\Services};
+\node[pkg,below=of m] (d) {Persistance\\Repositories};
+\node[pkg,below=of d] (e) {Modèle\\Entités JPA};
+\draw[arrow] (p)--(m);
+\draw[arrow] (m)--(d);
+\draw[arrow] (d)--(e);
+\end{tikzpicture}
+\caption{Diagramme de paquetages -- les dépendances suivent les couches}
+\end{figure}
+
+Ce diagramme représente les responsabilités réelles du paquetage `stage`. Les classes de présentation dépendent des services, les services dépendent des repositories et ces derniers utilisent les entités. Les dépendances sont orientées vers les couches internes et évitent les aller-retours entre présentation et persistance.
+
+\clearpage
+\section{Diagramme de classes métier et persistance}
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[node distance=1.2cm,
+cls/.style={rectangle split,rectangle split parts=2,draw,align=left,minimum width=3.1cm}]
+\node[cls] (et) {\textbf{Etudiant}\nodepart{second}id : Long\\nom : String\\email : String};
+\node[cls,right=1.5cm of et] (st) {\textbf{Stage}\nodepart{second}sujet : String\\avancement : Integer\\observations : String\\recommandations : String};
+\node[cls,right=1.5cm of st] (en) {\textbf{Enseignant}\nodepart{second}id : Long\\nom : String\\email : String};
+\node[cls,below=1.6cm of st] (ent) {\textbf{Entreprise}\nodepart{second}id : Long\\nom : String\\domaine : String};
+\node[cls,right=1.5cm of ent] (re) {\textbf{Reunion}\nodepart{second}date : LocalDateTime\\compteRendu : String};
+\draw (et)-- node[above]{1..*} (st);
+\draw (st)-- node[above]{1} (en);
+\draw (st)-- node[right]{1} (ent);
+\draw (st)-- node[right]{0..*} (re);
+\end{tikzpicture}
+\caption{Classes principales et relations}
+\end{figure}
+
+Les relations JPA utilisent majoritairement des associations `ManyToOne`: un stage référence un étudiant, une entreprise et un enseignant. Une réunion appartient à un stage. La cardinalité 0..* indique qu'un stage peut ne pas avoir de réunion au moment de sa création. Les contraintes et validations restent également visibles dans les entités et DTO.
+
+\clearpage
+\section{Diagramme de classes des contrôleurs et services}
+La couche présentation contient `StageController` pour le SSR, ainsi que `StageRestController`, `ReferentielRestController` et `ReunionRestController` pour les API. Les objets échangés sont des DTO/formulaires: `StageDto`, `StageForm`, `ReunionDto`, `ReunionForm`, `AvancementDto`. Cette séparation évite d'exposer directement les relations JPA et les annotations de persistance.
+
+`StageService` orchestre les stages et réunions; `ReferentielService` gère les étudiants, enseignants et entreprises. Les repositories Spring Data fournissent les opérations CRUD et les recherches spécifiques, par exemple les stages d'un enseignant ou d'un étudiant.
+
+\section{Diagramme de déploiement}
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[node distance=1.3cm,
+nodebox/.style={rectangle,draw,rounded corners,minimum width=3cm,minimum height=1cm,align=center},
+arrow/.style={-{Latex[length=2mm]},thick}]
+\node[nodebox] (user) {Utilisateur};
+\node[nodebox,right=of user] (browser) {Navigateur};
+\node[nodebox,right=of browser] (compose) {Docker Compose};
+\node[nodebox,right=of compose] (app) {Spring Boot\\port 8080};
+\node[nodebox,right=of app] (h2) {H2 en mémoire};
+\draw[arrow] (user)--(browser);
+\draw[arrow] (browser)-- node[above]{8081} (compose);
+\draw[arrow] (compose)-- node[above]{8081:8080} (app);
+\draw[arrow] (app)--(h2);
+\end{tikzpicture}
+\caption{Diagramme de déploiement Docker}
+\end{figure}
+
+Le diagramme explique le chemin réseau: Docker Compose publie le port hôte 8081 vers le port interne 8080. La base H2 est interne au processus applicatif. Cette conception convient au démonstrateur mais impose un volume ou un autre SGBD pour conserver les données.
+
+\clearpage
+\section{Séquence illustrant un scénario SSR}
+Lors d'une requête `GET /`, `StageController` demande la liste des stages à `StageService`, qui sollicite `StageRepository`. Après la lecture dans H2, les données remontent vers le contrôleur. Celui-ci place les objets dans le modèle Spring MVC et Thymeleaf produit la page HTML renvoyée au navigateur.
+
+\begin{lstlisting}
+Navigateur -> GET / -> StageController
+StageController -> StageService.trouverTous()
+StageService -> StageRepository.findAll()
+StageRepository -> H2 : SELECT
+H2 --> StageRepository : stages
+StageRepository --> StageService : stages
+StageService --> StageController : stages
+StageController --> Navigateur : HTML Thymeleaf
+\end{lstlisting}
+
+\section{Séquence illustrant un scénario CSR}
+La page `api-demo.html` effectue un appel JavaScript `fetch` vers `/api/stages`. `StageRestController` délègue à `StageService`, puis transforme le résultat en DTO JSON. JavaScript insère ensuite les données dans le DOM. Ce chemin permet de distinguer la navigation serveur du chargement dynamique côté navigateur.
+
+\begin{lstlisting}
+Navigateur -> api-demo.html : chargement
+JavaScript -> GET /api/stages : fetch
+StageRestController -> StageService
+StageService -> StageRepository
+StageRepository -> H2 : SELECT
+H2 --> StageRestController : donnees
+StageRestController --> JavaScript : JSON StageDto
+JavaScript --> Navigateur : mise a jour du DOM
+\end{lstlisting}
+
+\chapter{Réalisation technique}
+\section{Technologies utilisées}
+\begin{table}[h]
+\centering
+\caption{Stack technique}
+\begin{tabular}{p{4cm}p{9.2cm}}
+\toprule
+\textbf{Technologie} & \textbf{Usage}\\
+\midrule
+Java 21 / Spring Boot 3.4.5 & Application, injection de dépendances et démarrage embarqué.\\
+Spring MVC / Thymeleaf & Pages Web SSR et formulaires.\\
+Spring Web / Fetch API & API REST et interface CSR JavaScript.\\
+Spring Data JPA / Hibernate & Mapping objet-relationnel et accès aux données.\\
+H2 & Base en mémoire pour le développement et les tests.\\
+Bean Validation & Contrôle des valeurs reçues.\\
+Maven & Gestion des dépendances, construction et tests.\\
+Docker / Compose & Conteneurisation et publication du port.\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\clearpage
+\section{API REST}
+\begin{tabular}{p{1.8cm}p{5.3cm}p{6.1cm}}
+\toprule
+\textbf{Méthode} & \textbf{Adresse} & \textbf{Rôle}\\
+\midrule
+GET & `/api/stages` & Lister les stages.\\
+GET & `/api/stages/{id}` & Lire un stage.\\
+GET & `/api/stages/etudiant/{id}` & Lister les stages d'un étudiant.\\
+GET & `/api/stages/enseignant/{id}` & Lister les stages d'un enseignant.\\
+POST & `/api/stages` & Créer un stage.\\
+PUT & `/api/stages/{id}` & Modifier un stage.\\
+PATCH & `/api/stages/{id}/avancement` & Déclarer avancement et livrable.\\
+PATCH & `/api/stages/{id}/validation` & Mettre à jour le suivi.\\
+DELETE & `/api/stages/{id}` & Supprimer un stage.\\
+CRUD & `/api/etudiants`, `/api/enseignants`, `/api/entreprises` & Gérer les référentiels.\\
+CRUD & `/api/reunions` & Gérer les réunions.\\
+\bottomrule
+\end{tabular}
+
+\section{DTO, formulaires et validation}
+Les entités ne sont pas envoyées directement par l'API afin de limiter le couplage et les problèmes de sérialisation. `StageDto` transporte les informations utiles, tandis que `StageForm`, `ReunionForm` et `AvancementDto` représentent les entrées. Les contraintes de Bean Validation contrôlent les champs obligatoires et l'avancement dans l'intervalle 0 à 100.
+
+Les réponses invalides sont centralisées par `ApiErreurHandler`. Les erreurs de validation sont transformées en réponse HTTP 400 avec les champs concernés; les ressources absentes sont signalées avec un statut adapté plutôt que par une exception non maîtrisée.
+
+\section{Persistance}
+Les repositories héritent de `JpaRepository` et utilisent les conventions Spring Data pour les opérations CRUD et les requêtes dérivées. Les relations JPA sont principalement `ManyToOne` pour relier un stage à ses acteurs. La configuration active H2 en mémoire et `ddl-auto=update`.
+
+\begin{lstlisting}[language=Java]
+spring.datasource.url=jdbc:h2:mem:stagesdb
+spring.jpa.hibernate.ddl-auto=update
+spring.h2.console.enabled=true
+\end{lstlisting}
+
+\chapter{Collaboration et intégration}
+\section{Organisation GitHub}
+La répartition proposée par le sujet est la suivante:
+\begin{table}[h]
+\centering
+\caption{Répartition des responsabilités}
+\begin{tabular}{p{2.8cm}p{7.2cm}p{3.2cm}}
+\toprule
+\textbf{Membre} & \textbf{Responsabilité} & \textbf{Preuves}\\
+\midrule
+Étudiant 1 & Pages Thymeleaf, contrôleurs MVC, formulaires, navigation & \placeholder{PR}\\
+Étudiant 2 & API REST, DTO, interface CSR et appels HTTP & \placeholder{PR}\\
+Étudiant 3 & Services, repositories, entités JPA, Docker et tests & \placeholder{PR}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\clearpage
+\section{Branches et Pull Requests}
+Le workflow attendu consiste à créer une branche `feature/...` à partir de `main`, à réaliser des commits cohérents, à pousser la branche, puis à ouvrir une Pull Request vers `main`. Chaque membre doit demander une revue et ne fusionner qu'après résolution des éventuels commentaires.
+
+\begin{itemize}[leftmargin=*]
+\item Dépôt GitHub: \placeholder{URL}
+\item Branche principale: \placeholder{main}
+\item Branches utilisées: \placeholder{noms}
+\item Pull Requests fusionnées: \placeholder{liens}
+\item Conflits rencontrés: \placeholder{description réelle}
+\item Décisions de résolution: \placeholder{approche réelle}
+\end{itemize}
+
+\section{Répartition effective}
+Ce rapport doit être complété avec les faits observés dans le dépôt. Il ne faut pas inventer des Pull Requests ou conflits. Les informations ci-dessous sont à remplacer:
+\begin{itemize}[leftmargin=*]
+\item Étudiant 1 -- nom, tâches, commits et PR réellement réalisés.
+\item Étudiant 2 -- nom, tâches, commits et PR réellement réalisés.
+\item Étudiant 3 -- nom, tâches, commits et PR réellement réalisés.
+\end{itemize}
+
+\chapter{Tests et déploiement}
+\section{Stratégie de tests}
+La stratégie couvre les couches accessibles sans lancement manuel prolongé:
+\begin{enumerate}[leftmargin=*]
+\item test du contexte Web et des vues;
+\item test du chargement de l'API ou des contrôleurs;
+\item test DTO et règles de conversion;
+\item test repository avec une base H2;
+\item vérification Docker et HTTP après démarrage.
+\end{enumerate}
+
+\clearpage
+\section{Résultats observés}
+Une exécution locale réalisée pendant la préparation du dossier a donné le résultat Maven suivant:
+\begin{lstlisting}
+Tests run: 5, Failures: 0, Errors: 0, Skipped: 0
+BUILD SUCCESS
+\end{lstlisting}
+Cette valeur doit être rapprochée de la dernière exécution avant remise. Le rapport doit conserver la date exacte et, idéalement, une copie de la sortie Maven en annexe.
+
+\section{Installation locale}
+Prérequis: JDK 21 et Maven.
+\begin{lstlisting}[language=bash]
+mvn test
+mvn spring-boot:run
+\end{lstlisting}
+Ouvrir `http://localhost:8080`. La démonstration CSR est disponible sur `/api-demo.html` et l'API stages sur `/api/stages`.
+
+\section{Installation Docker}
+\begin{lstlisting}[language=bash]
+docker compose up --build
+\end{lstlisting}
+Ouvrir `http://localhost:8081`. Docker Compose construit l'application à partir du `Dockerfile`, utilise Maven pour produire le JAR puis exécute celui-ci dans une image JRE 21.
+
+\section{Procédure d'arrêt et nettoyage}
+Interrompre Docker Compose avec `Ctrl+C`, puis utiliser `docker compose down` pour arrêter et retirer les ressources gérées par Compose. Pour supprimer les images construites localement, utiliser une commande Docker ciblée après vérification.
+
+\chapter{Conclusion}
+La réalisation propose une application Spring Boot exploitable en SSR et CSR autour d'un modèle cohérent de stages, acteurs et réunions. L'architecture en couches rend les responsabilités lisibles et facilite l'évolution vers une API plus complète ou une interface séparée.
+
+Les limites principales sont l'absence d'authentification, l'absence de rôles protégés et l'utilisation d'une base en mémoire. Pour une version de production, il faudrait ajouter Spring Security, un SGBD persistant, des migrations Flyway ou Liquibase, des tests d'intégration API, une journalisation structurée et une surveillance.
+
+\clearpage
+\appendix
+\chapter{Annexes}
+\section{Endpoints principaux}
+\begin{lstlisting}
+GET    /api/stages
+GET    /api/stages/{id}
+POST   /api/stages
+PUT    /api/stages/{id}
+PATCH  /api/stages/{id}/avancement
+PATCH  /api/stages/{id}/validation
+DELETE /api/stages/{id}
+GET|POST|PUT|DELETE /api/etudiants
+GET|POST|PUT|DELETE /api/enseignants
+GET|POST|PUT|DELETE /api/entreprises
+GET|POST|PUT|DELETE /api/reunions
+\end{lstlisting}
+
+\section{Captures à insérer}
+\begin{itemize}[leftmargin=*]
+\item Page SSR principale.
+\item Formulaire de création ou modification.
+\item Page CSR.
+\item Console H2 ou capture de persistance.
+\item Résultat `mvn test`.
+\item Application démarrée avec Docker Compose.
+\item Pull Requests GitHub et historique des branches.
+\end{itemize}
+
+\section{Script de démonstration vidéo}
+\begin{enumerate}[leftmargin=*]
+\item Présenter le contexte et l'équipe.
+\item Démarrer l'application avec Maven ou Docker.
+\item Montrer la page SSR.
+\item Créer ou modifier un stage.
+\item Mettre à jour l'avancement et le livrable.
+\item Ajouter une réunion.
+\item Charger les données depuis l'interface CSR.
+\item Présenter les endpoints REST et les tests.
+\item Conclure avec les limites et améliorations.
+\end{enumerate}
+
+\end{document}
