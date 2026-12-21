@@ -1,0 +1,5 @@
+services:
+  application:
+    build: .
+    ports:
+      - "8081:8080"
