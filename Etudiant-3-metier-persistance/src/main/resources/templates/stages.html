@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Suivi des stages</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body>
+<main class="conteneur">
+    <header class="entete">
+        <div>
+            <p class="surtitre">Mini-projet Spring Boot</p>
+            <h1>Suivi des stages</h1>
+            <p>Les informations importantes des stages, au même endroit.</p>
+        </div>
+        <a class="bouton bouton-clair" th:href="@{/api-demo.html}">Voir la page API</a>
+    </header>
+
+    <section class="carte">
+        <h2>Vue d’ensemble</h2>
+        <div class="statistiques">
+            <p><strong th:text="${nombreStages}">0</strong><span>Stages</span></p>
+            <p><strong th:text="${#numbers.formatDecimal(avancementMoyen, 1, 0) + '%'}">0%</strong><span>Avancement moyen</span></p>
+            <p><strong th:text="${etapesValidees}">0</strong><span>Étapes validées</span></p>
+        </div>
+    </section>
+
+    <section class="carte">
+        <h2>Ajouter les personnes et entreprises</h2>
+        <div class="grille-formulaire">
+            <form th:action="@{/etudiants}" th:object="${nouvelEtudiant}" method="post" class="formulaire-court">
+                <h3>Nouvel étudiant</h3>
+                <label>Nom <input type="text" th:field="*{nom}" required></label>
+                <label>E-mail <input type="email" th:field="*{email}"></label>
+                <button class="bouton" type="submit">Ajouter l’étudiant</button>
+            </form>
+            <form th:action="@{/enseignants}" th:object="${nouvelEnseignant}" method="post" class="formulaire-court">
+                <h3>Nouvel enseignant</h3>
+                <label>Nom <input type="text" th:field="*{nom}" required></label>
+                <label>E-mail <input type="email" th:field="*{email}"></label>
+                <button class="bouton" type="submit">Ajouter l’enseignant</button>
+            </form>
+            <form th:action="@{/entreprises}" th:object="${nouvelleEntreprise}" method="post" class="formulaire-court">
+                <h3>Nouvelle entreprise</h3>
+                <label>Nom <input type="text" th:field="*{nom}" required></label>
+                <label>Domaine <input type="text" th:field="*{domaine}"></label>
+                <button class="bouton" type="submit">Ajouter l’entreprise</button>
+            </form>
+        </div>
+        <div class="referentiels">
+            <div>
+                <h3>Étudiants</h3>
+                <p th:each="etudiant : ${etudiants}" th:text="${etudiant.nom}"></p>
+            </div>
+            <div>
+                <h3>Enseignants</h3>
+                <p th:each="enseignant : ${enseignants}" th:text="${enseignant.nom}"></p>
+            </div>
+            <div>
+                <h3>Entreprises</h3>
+                <p th:each="entreprise : ${entreprises}" th:text="${entreprise.nom}"></p>
+            </div>
+        </div>
+    </section>
+
+    <section class="carte">
+        <h2>Ajouter un stage</h2>
+        <form th:action="@{/stages}" th:object="${nouveauStage}" method="post" class="grille-formulaire">
+            <label>
+                Étudiant
+                <select th:field="*{etudiantId}" required>
+                    <option value="">Choisir un étudiant</option>
+                    <option th:each="etudiant : ${etudiants}" th:value="${etudiant.id}" th:text="${etudiant.nom}"></option>
+                </select>
+                <small class="erreur" th:if="${#fields.hasErrors('etudiantId')}" th:errors="*{etudiantId}"></small>
+            </label>
+            <label>
+                Entreprise
+                <select th:field="*{entrepriseId}" required>
+                    <option value="">Choisir une entreprise</option>
+                    <option th:each="entreprise : ${entreprises}" th:value="${entreprise.id}" th:text="${entreprise.nom}"></option>
+                </select>
+                <small class="erreur" th:if="${#fields.hasErrors('entrepriseId')}" th:errors="*{entrepriseId}"></small>
+            </label>
+            <label>
+                Enseignant encadrant
+                <select th:field="*{encadrantId}" required>
+                    <option value="">Choisir un enseignant</option>
+                    <option th:each="enseignant : ${enseignants}" th:value="${enseignant.id}" th:text="${enseignant.nom}"></option>
+                </select>
+                <small class="erreur" th:if="${#fields.hasErrors('encadrantId')}" th:errors="*{encadrantId}"></small>
+            </label>
+            <label>
+                Sujet du stage
+                <input type="text" th:field="*{sujet}" placeholder="Ex. Application de gestion">
+                <small class="erreur" th:if="${#fields.hasErrors('sujet')}" th:errors="*{sujet}"></small>
+            </label>
+            <label>
+                Avancement (%)
+                <input type="number" th:field="*{avancement}" min="0" max="100" placeholder="0">
+                <small class="erreur" th:if="${#fields.hasErrors('avancement')}" th:errors="*{avancement}"></small>
+            </label>
+            <label>
+                Lien vers le livrable
+                <input type="url" th:field="*{lienLivrable}" placeholder="https://...">
+            </label>
+            <label class="large">
+                Observation
+                <textarea th:field="*{observations}" rows="3" placeholder="Une remarque ou une recommandation"></textarea>
+            </label>
+            <label class="large">
+                Recommandations
+                <textarea th:field="*{recommandations}" rows="2" placeholder="Conseils de l’enseignant"></textarea>
+            </label>
+            <div class="large">
+                <button class="bouton" type="submit">Enregistrer le stage</button>
+            </div>
+        </form>
+    </section>
+
+    <section class="carte">
+        <div class="titre-section">
+            <div>
+                <h2>Stages enregistrés</h2>
+                <p>Nombre de stages : <strong th:text="${nombreStages}">0</strong></p>
+            </div>
+        </div>
+        <p class="vide" th:if="${#lists.isEmpty(stages)}">Aucun stage pour le moment. Ajoutez-en un avec le formulaire.</p>
+        <div class="tableau-defilement" th:unless="${#lists.isEmpty(stages)}">
+            <table>
+                <thead>
+                <tr>
+                    <th>Étudiant</th>
+                    <th>Entreprise</th>
+                    <th>Encadrant</th>
+                    <th>Sujet</th>
+                    <th>Avancement</th>
+                    <th>Observation et livrable</th>
+                    <th>Action</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="stage : ${stages}">
+                    <td data-label="Étudiant" th:text="${stage.etudiant.nom}"></td>
+                    <td data-label="Entreprise" th:text="${stage.entreprise.nom}"></td>
+                    <td data-label="Encadrant" th:text="${stage.encadrant.nom}"></td>
+                    <td data-label="Sujet" th:text="${stage.sujet}"></td>
+                    <td data-label="Avancement">
+                        <div class="avancement">
+                            <span th:text="${stage.avancement + '%'}"></span>
+                            <progress th:value="${stage.avancement}" max="100"></progress>
+                        </div>
+                    </td>
+                    <td data-label="Observation et livrable">
+                        <p th:text="${stage.observations ?: 'Pas encore d’observation.'}"></p>
+                        <p th:if="${stage.recommandations != null and !#strings.isEmpty(stage.recommandations)}"
+                           th:text="${'Conseil : ' + stage.recommandations}"></p>
+                        <p th:text="${stage.etapeValidee ? 'Étape validée' : 'Étape en attente'}"></p>
+                        <a th:if="${stage.lienLivrable != null and !#strings.isEmpty(stage.lienLivrable)}"
+                           th:href="${stage.lienLivrable}" target="_blank" rel="noopener noreferrer">Voir le livrable</a>
+                        <form th:action="@{/etudiants/{id}/avancement(id=${stage.etudiant.id})}" method="post" class="formulaire-suivi">
+                            <label>Avancement (%)
+                                <input type="number" name="avancement" min="0" max="100" th:value="${stage.avancement}" required>
+                            </label>
+                            <label>Lien du livrable
+                                <input type="url" name="lienLivrable" th:value="${stage.lienLivrable}">
+                            </label>
+                            <button class="bouton" type="submit">Déclarer l’avancement</button>
+                        </form>
+                        <form th:action="@{/stages/{id}/validation(id=${stage.id})}" method="post" class="formulaire-suivi">
+                            <label>Observation
+                                <input type="text" name="observations" th:value="${stage.observations}">
+                            </label>
+                            <label>Recommandation
+                                <input type="text" name="recommandations" th:value="${stage.recommandations}">
+                            </label>
+                            <label class="case-a-cocher">
+                                <input type="checkbox" name="etapeValidee" value="true" th:checked="${stage.etapeValidee}">
+                                Étape validée
+                            </label>
+                            <button class="bouton" type="submit">Enregistrer le suivi</button>
+                        </form>
+                    </td>
+                    <td data-label="Action">
+                        <form th:action="@{/stages/{id}/supprimer(id=${stage.id})}" method="post">
+                            <button class="bouton bouton-danger" type="submit">Supprimer</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+    <section class="carte">
+        <h2>Réunions de suivi</h2>
+        <form th:action="@{/reunions}" th:object="${nouvelleReunion}" method="post" class="grille-formulaire">
+            <label>Stage
+                <select th:field="*{stageId}" required>
+                    <option value="">Choisir un stage</option>
+                    <option th:each="stage : ${stages}" th:value="${stage.id}"
+                            th:text="${stage.etudiant.nom + ' — ' + stage.sujet}"></option>
+                </select>
+            </label>
+            <label>Date et heure
+                <input type="datetime-local" th:field="*{date}" required>
+            </label>
+            <label>Compte rendu
+                <input type="text" th:field="*{compteRendu}" required>
+            </label>
+            <label>Recommandations
+                <input type="text" th:field="*{recommandations}">
+            </label>
+            <div class="large"><button class="bouton" type="submit">Ajouter la réunion</button></div>
+        </form>
+        <p class="vide" th:if="${#lists.isEmpty(reunions)}">Aucune réunion pour le moment.</p>
+        <ul class="liste-stages" th:unless="${#lists.isEmpty(reunions)}">
+            <li th:each="reunion : ${reunions}">
+                <strong th:text="${reunion.stage.etudiant.nom + ' — ' + reunion.date}"></strong>
+                <span th:text="${reunion.compteRendu}"></span>
+                <span th:if="${reunion.recommandations != null}" th:text="${reunion.recommandations}"></span>
+                <form th:action="@{/reunions/{id}/supprimer(id=${reunion.id})}" method="post">
+                    <button class="bouton bouton-danger" type="submit">Supprimer la réunion</button>
+                </form>
+            </li>
+        </ul>
+    </section>
+    <footer>Projet de démonstration — données conservées en mémoire.</footer>
+</main>
+</body>
+</html>
