@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Suivi des stages
 
 Une petite application Spring Boot pour garder les informations de base sur les stages.
@@ -72,3 +73,6 @@ Cette version est un point de départ pédagogique, sans connexion utilisateur n
 Un brouillon de rapport en français et des diagrammes Mermaid sont dans [docs/rapport.md](docs/rapport.md).
 Complétez-le avec les informations réelles de votre équipe, les résultats des tests et les
 preuves GitHub. Le sujet demande un rapport final de 15 à 20 pages ainsi qu’une vidéo.
+=======
+# svuivistage
+>>>>>>> ec6f15d55e16f9e927a9b95d2eb3035b2c2ee527
