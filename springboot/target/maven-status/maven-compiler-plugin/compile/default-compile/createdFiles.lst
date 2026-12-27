@@ -1,0 +1,6 @@
+com\exemple\gestionstages\stage\StageService.class
+com\exemple\gestionstages\stage\StageRestController.class
+com\exemple\gestionstages\stage\Stage.class
+com\exemple\gestionstages\GestionStagesApplication.class
+com\exemple\gestionstages\stage\StageController.class
+com\exemple\gestionstages\stage\StageRepository.class
