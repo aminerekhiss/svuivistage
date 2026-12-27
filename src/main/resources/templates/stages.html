@@ -1,7 +1,11 @@
 <!DOCTYPE html>
+<<<<<<< HEAD
 <html lang="fr"
       xmlns:th="http://www.thymeleaf.org"
       xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+=======
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+>>>>>>> origin/jawhar-partie-ssr
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -15,6 +19,7 @@
             <p class="surtitre">Mini-projet Spring Boot</p>
             <h1>Suivi des stages</h1>
             <p>Les informations importantes des stages, au même endroit.</p>
+<<<<<<< HEAD
             <p>Connecté : <strong sec:authentication="name"></strong>
                 (<span sec:authorize="hasRole('ADMIN')">Administrateur pédagogique</span><span sec:authorize="hasRole('TEACHER')">Enseignant encadrant</span><span sec:authorize="hasRole('STUDENT')">Étudiant stagiaire</span>)
             </p>
@@ -25,6 +30,10 @@
                 <button class="bouton" type="submit">Déconnexion</button>
             </form>
         </div>
+=======
+        </div>
+        <a class="bouton bouton-clair" th:href="@{/api-demo.html}">Voir la page API</a>
+>>>>>>> origin/jawhar-partie-ssr
     </header>
 
     <section class="carte">
@@ -37,6 +46,7 @@
     </section>
 
     <section class="carte">
+<<<<<<< HEAD
         <h2>Suivi des observations</h2>
         <p>Les observations et recommandations publiées par l’encadrant sont visibles ici.</p>
         <p sec:authorize="hasRole('TEACHER')" th:if="${roleTeacher}">
@@ -77,6 +87,8 @@
     </section>
 
     <section class="carte" sec:authorize="hasRole('ADMIN')">
+=======
+>>>>>>> origin/jawhar-partie-ssr
         <h2>Ajouter les personnes et entreprises</h2>
         <div class="grille-formulaire">
             <form th:action="@{/etudiants}" th:object="${nouvelEtudiant}" method="post" class="formulaire-court">
@@ -114,7 +126,11 @@
         </div>
     </section>
 
+<<<<<<< HEAD
     <section class="carte" sec:authorize="hasRole('ADMIN')">
+=======
+    <section class="carte">
+>>>>>>> origin/jawhar-partie-ssr
         <h2>Ajouter un stage</h2>
         <form th:action="@{/stages}" th:object="${nouveauStage}" method="post" class="grille-formulaire">
             <label>
@@ -209,7 +225,11 @@
                         <p th:text="${stage.etapeValidee ? 'Étape validée' : 'Étape en attente'}"></p>
                         <a th:if="${stage.lienLivrable != null and !#strings.isEmpty(stage.lienLivrable)}"
                            th:href="${stage.lienLivrable}" target="_blank" rel="noopener noreferrer">Voir le livrable</a>
+<<<<<<< HEAD
                         <form sec:authorize="hasAnyRole('ADMIN','STUDENT')" th:action="@{/etudiants/{id}/avancement(id=${stage.etudiant.id})}" method="post" class="formulaire-suivi">
+=======
+                        <form th:action="@{/etudiants/{id}/avancement(id=${stage.etudiant.id})}" method="post" class="formulaire-suivi">
+>>>>>>> origin/jawhar-partie-ssr
                             <label>Avancement (%)
                                 <input type="number" name="avancement" min="0" max="100" th:value="${stage.avancement}" required>
                             </label>
@@ -218,12 +238,21 @@
                             </label>
                             <button class="bouton" type="submit">Déclarer l’avancement</button>
                         </form>
+<<<<<<< HEAD
                         <form sec:authorize="hasAnyRole('ADMIN','TEACHER')" th:action="@{/stages/{id}/validation(id=${stage.id})}" method="post" class="formulaire-suivi">
                             <label>Observation
                                 <textarea name="observations" rows="3" th:text="${stage.observations}"></textarea>
                             </label>
                             <label>Recommandation
                                 <textarea name="recommandations" rows="3" th:text="${stage.recommandations}"></textarea>
+=======
+                        <form th:action="@{/stages/{id}/validation(id=${stage.id})}" method="post" class="formulaire-suivi">
+                            <label>Observation
+                                <input type="text" name="observations" th:value="${stage.observations}">
+                            </label>
+                            <label>Recommandation
+                                <input type="text" name="recommandations" th:value="${stage.recommandations}">
+>>>>>>> origin/jawhar-partie-ssr
                             </label>
                             <label class="case-a-cocher">
                                 <input type="checkbox" name="etapeValidee" value="true" th:checked="${stage.etapeValidee}">
@@ -233,7 +262,11 @@
                         </form>
                     </td>
                     <td data-label="Action">
+<<<<<<< HEAD
                         <form sec:authorize="hasRole('ADMIN')" th:action="@{/stages/{id}/supprimer(id=${stage.id})}" method="post">
+=======
+                        <form th:action="@{/stages/{id}/supprimer(id=${stage.id})}" method="post">
+>>>>>>> origin/jawhar-partie-ssr
                             <button class="bouton bouton-danger" type="submit">Supprimer</button>
                         </form>
                     </td>
@@ -242,7 +275,11 @@
             </table>
         </div>
     </section>
+<<<<<<< HEAD
     <section class="carte" sec:authorize="hasAnyRole('ADMIN','TEACHER')">
+=======
+    <section class="carte">
+>>>>>>> origin/jawhar-partie-ssr
         <h2>Réunions de suivi</h2>
         <form th:action="@{/reunions}" th:object="${nouvelleReunion}" method="post" class="grille-formulaire">
             <label>Stage

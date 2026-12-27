@@ -17,9 +17,14 @@ class ApplicationWebTest {
 
     @Test
     void afficheLaPageThymeleafEtLesStagesDeLApi() {
+<<<<<<< HEAD
         var authenticatedClient = client.withBasicAuth("admin", "admin123");
         ResponseEntity<String> page = authenticatedClient.getForEntity("/", String.class);
         ResponseEntity<StageDto[]> reponseApi = authenticatedClient.getForEntity("/api/stages", StageDto[].class);
+=======
+        ResponseEntity<String> page = client.getForEntity("/", String.class);
+        ResponseEntity<StageDto[]> reponseApi = client.getForEntity("/api/stages", StageDto[].class);
+>>>>>>> origin/jawhar-partie-ssr
 
         assertThat(page.getStatusCode().is2xxSuccessful()).isTrue();
         assertThat(page.getBody()).contains("Suivi des stages", "Réunions de suivi");
@@ -30,8 +35,12 @@ class ApplicationWebTest {
 
     @Test
     void sertLaPageJavaScript() {
+<<<<<<< HEAD
         var authenticatedClient = client.withBasicAuth("admin", "admin123");
         ResponseEntity<String> page = authenticatedClient.getForEntity("/api-demo.html", String.class);
+=======
+        ResponseEntity<String> page = client.getForEntity("/api-demo.html", String.class);
+>>>>>>> origin/jawhar-partie-ssr
 
         assertThat(page.getStatusCode().is2xxSuccessful()).isTrue();
         assertThat(page.getBody()).contains("fetch(\"/api/stages\")");
@@ -47,8 +56,12 @@ class ApplicationWebTest {
                 "avancement", 120
         );
 
+<<<<<<< HEAD
         var authenticatedClient = client.withBasicAuth("admin", "admin123");
         ResponseEntity<String> reponse = authenticatedClient.postForEntity("/api/stages", nouveauStage, String.class);
+=======
+        ResponseEntity<String> reponse = client.postForEntity("/api/stages", nouveauStage, String.class);
+>>>>>>> origin/jawhar-partie-ssr
 
         assertThat(reponse.getStatusCode().value()).isEqualTo(400);
         assertThat(reponse.getBody()).contains("avancement");

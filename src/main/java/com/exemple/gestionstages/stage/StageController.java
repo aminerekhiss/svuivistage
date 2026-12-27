@@ -2,7 +2,10 @@ package com.exemple.gestionstages.stage;
 
 import jakarta.validation.Valid;
 import java.util.List;
+<<<<<<< HEAD
 import org.springframework.security.core.Authentication;
+=======
+>>>>>>> origin/jawhar-partie-ssr
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -24,8 +27,13 @@ public class StageController {
     }
 
     @GetMapping("/")
+<<<<<<< HEAD
     public String afficherStages(Model model, Authentication authentication) {
         chargerPage(model, authentication);
+=======
+    public String afficherStages(Model model) {
+        chargerPage(model);
+>>>>>>> origin/jawhar-partie-ssr
         return "stages";
     }
 
@@ -33,7 +41,11 @@ public class StageController {
     public String enregistrerStage(@Valid @ModelAttribute("nouveauStage") StageForm stage,
                                    BindingResult result, Model model) {
         if (result.hasErrors()) {
+<<<<<<< HEAD
             chargerPage(model, null);
+=======
+            chargerPage(model);
+>>>>>>> origin/jawhar-partie-ssr
             return "stages";
         }
 
@@ -68,7 +80,11 @@ public class StageController {
     public String ajouterReunion(@Valid @ModelAttribute("nouvelleReunion") ReunionForm reunion,
                                  BindingResult result, Model model) {
         if (result.hasErrors()) {
+<<<<<<< HEAD
             chargerPage(model, null);
+=======
+            chargerPage(model);
+>>>>>>> origin/jawhar-partie-ssr
             return "stages";
         }
 
@@ -86,7 +102,11 @@ public class StageController {
     public String ajouterEtudiant(@Valid @ModelAttribute("nouvelEtudiant") Etudiant etudiant,
                                   BindingResult result, Model model) {
         if (result.hasErrors()) {
+<<<<<<< HEAD
             chargerPage(model, null);
+=======
+            chargerPage(model);
+>>>>>>> origin/jawhar-partie-ssr
             return "stages";
         }
 
@@ -98,7 +118,11 @@ public class StageController {
     public String ajouterEnseignant(@Valid @ModelAttribute("nouvelEnseignant") Enseignant enseignant,
                                     BindingResult result, Model model) {
         if (result.hasErrors()) {
+<<<<<<< HEAD
             chargerPage(model, null);
+=======
+            chargerPage(model);
+>>>>>>> origin/jawhar-partie-ssr
             return "stages";
         }
 
@@ -119,6 +143,7 @@ public class StageController {
     }
 
     private void chargerPage(Model model) {
+<<<<<<< HEAD
         chargerPage(model, null);
     }
 
@@ -142,14 +167,21 @@ public class StageController {
                 .anyMatch(authority -> authority.getAuthority().equals("ROLE_TEACHER")));
         model.addAttribute("roleStudent", authentication != null && authentication.getAuthorities().stream()
                 .anyMatch(authority -> authority.getAuthority().equals("ROLE_STUDENT")));
+=======
+        List<Stage> stages = stageService.trouverTous();
+>>>>>>> origin/jawhar-partie-ssr
         model.addAttribute("stages", stages);
         model.addAttribute("etudiants", referentielService.trouverEtudiants());
         model.addAttribute("enseignants", referentielService.trouverEnseignants());
         model.addAttribute("entreprises", referentielService.trouverEntreprises());
+<<<<<<< HEAD
         var stageIds = stages.stream().map(Stage::getId).toList();
         model.addAttribute("reunions", stageService.trouverReunions().stream()
                 .filter(reunion -> stageIds.contains(reunion.getStage().getId()))
                 .toList());
+=======
+        model.addAttribute("reunions", stageService.trouverReunions());
+>>>>>>> origin/jawhar-partie-ssr
         model.addAttribute("nombreStages", stages.size());
         model.addAttribute("etapesValidees", stageService.compterEtapesValidees());
         model.addAttribute("avancementMoyen", stages.stream()
