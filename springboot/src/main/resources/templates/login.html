@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Connexion - Suivi des stages</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body>
+<main class="conteneur">
+    <section class="carte">
+        <h1>Connexion</h1>
+        <p th:if="${param.error}" class="erreur">Identifiant ou mot de passe incorrect.</p>
+        <p th:if="${param.logout}">Vous avez été déconnecté.</p>
+        <form th:action="@{/login}" method="post" class="formulaire-court">
+            <label>Identifiant <input type="text" name="username" required autofocus></label>
+            <label>Mot de passe <input type="password" name="password" required></label>
+            <button class="bouton" type="submit">Se connecter</button>
+        </form>
+        <h2>Comptes de démonstration</h2>
+        <ul>
+            <li><strong>Administrateur pédagogique :</strong> admin / admin123</li>
+            <li><strong>Enseignant encadrant :</strong> enseignant / enseignant123</li>
+            <li><strong>Étudiant stagiaire :</strong> etudiant / etudiant123</li>
+        </ul>
+    </section>
+</main>
+</body>
+</html>
